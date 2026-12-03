@@ -4,7 +4,7 @@ Local Next.js website and Payload CMS foundation for the TOP RACK Allied Marketi
 
 ## Run locally
 
-1. Use Node.js 20.9 or later.
+1. Use Node.js 22.23.4 or Node.js 24.22.1 and later, as specified in `package.json`.
 2. Install packages with `npm install`.
 3. Copy `.env.example` to `.env.local` and set a strong `PAYLOAD_SECRET` plus a working PostgreSQL `DATABASE_URL`.
 4. Start the app with `npm run dev` and open `http://localhost:3000`.
@@ -18,8 +18,8 @@ The site links to the existing `/portal/` path. Deployment and domain routing mu
 
 ## Before public launch
 
-- Replace the text-based wordmark treatment with the approved TOP RACK logo and confirm the official palette and typography.
-- Replace the original shelf illustration with approved, authentic company photography and record image rights/releases in CMS Media.
+- Confirm the supplied TOP RACK logo is approved for digital use; obtain a high-resolution transparent or vector original and confirm the official palette and typography.
+- Confirm usage rights for the official TOP RACK field photos currently referenced by the site; store approved media in the CMS and record releases where required.
 - Verify service copy, company history, mission/vision, contact details, locations, and all claims with company owners.
 - Confirm vacancy status and application handling. The site currently directs candidates to the published company contact channel instead of implying an open job or using the unverified external form.
 - Approve client/partner marks and stories, and confirm an editorial owner before adding those pages or news updates.
