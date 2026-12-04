@@ -1,22 +1,22 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const fieldPhotos = [
   {
-    src: "https://toprack.com.ph/wp-content/uploads/IMG20261022091726.webp",
+    src: "/images/toprack-field-visit.webp",
     alt: "TOP RACK field team during a store visit",
     label: "Store visit",
   },
   {
-    src: "https://toprack.com.ph/wp-content/uploads/viber_image_2026-10-23_11-52-03-178.webp",
+    src: "/images/toprack-store-team.webp",
     alt: "TOP RACK group gathered in a supermarket aisle",
     label: "In the aisle",
   },
   {
-    src: "https://toprack.com.ph/wp-content/uploads/20260602_185752.webp",
+    src: "/images/toprack-team-event.webp",
     alt: "TOP RACK team at a company basketball event",
     label: "Team life",
   },
@@ -24,8 +24,11 @@ const fieldPhotos = [
 
 export function HeroGallery() {
   const [activeIndex, setActiveIndex] = useState(1);
+  const frameRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const activePhoto = fieldPhotos[activeIndex];
+  const { scrollYProgress } = useScroll({ target: frameRef, offset: ["start end", "end start"] });
+  const photoDrift = useTransform(scrollYProgress, [0, 1], [18, -18]);
 
   const moveSlide = (direction: -1 | 1) => {
     setActiveIndex((current) => (current + direction + fieldPhotos.length) % fieldPhotos.length);
@@ -43,19 +46,24 @@ export function HeroGallery() {
 
   return (
     <div className="hero-gallery" aria-label="TOP RACK team photographs" onKeyDown={handleKeyDown}>
-      <div className="hero-gallery__frame">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.img
-            key={activePhoto.src}
-            src={activePhoto.src}
-            alt={activePhoto.alt}
-            fetchPriority="high"
-            initial={reducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reducedMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: reducedMotion ? 0 : 0.25, ease: "easeOut" }}
-          />
-        </AnimatePresence>
+      <div className="hero-gallery__frame" ref={frameRef}>
+        <motion.div
+          className="hero-gallery__scroll-layer"
+          style={reducedMotion ? undefined : { y: photoDrift }}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.img
+              key={activePhoto.src}
+              src={activePhoto.src}
+              alt={activePhoto.alt}
+              fetchPriority="high"
+              initial={reducedMotion ? false : { opacity: 0, scale: 1.035, x: 14 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, scale: 1.015, x: -8 }}
+              transition={{ duration: reducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </AnimatePresence>
+        </motion.div>
       </div>
       <div className="hero-gallery__caption">
         <span>TOP RACK / {activePhoto.label.toUpperCase()}</span>

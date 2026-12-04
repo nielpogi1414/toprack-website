@@ -7,7 +7,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { serviceGroups } from "@/lib/site-content";
 
 const fieldImage = {
-  src: "https://toprack.com.ph/wp-content/uploads/IMG20261022091726.webp",
+  src: "/images/toprack-field-visit.webp",
   alt: "TOP RACK field team during a store visit",
 };
 

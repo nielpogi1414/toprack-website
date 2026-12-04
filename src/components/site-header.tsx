@@ -7,9 +7,39 @@ import { BrandLockup } from "@/components/brand-lockup";
 import { serviceGroups, services } from "@/lib/site-content";
 
 type OpenPanel = "services" | "about" | null;
+type NavTone = "dark" | "light";
+
+function colorLuminance(color: string) {
+  const channels = color.match(/[\d.]+/g)?.map(Number);
+  if (!channels || channels.length < 3 || (channels[3] ?? 1) < 0.12) return null;
+  const linear = channels.slice(0, 3).map((channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function getSurfaceLuminance(element: Element | null) {
+  let current = element;
+  while (current && current !== document.documentElement) {
+    const styles = window.getComputedStyle(current);
+    const color = colorLuminance(styles.backgroundColor);
+    if (color !== null) return color;
+
+    if (styles.backgroundImage !== "none") {
+      const gradientColors = styles.backgroundImage.match(/rgba?\([^)]*\)/g) ?? [];
+      const luminances = gradientColors.map(colorLuminance).filter((value): value is number => value !== null);
+      if (luminances.length) return luminances.reduce((sum, value) => sum + value, 0) / luminances.length;
+    }
+
+    current = current.parentElement;
+  }
+  return colorLuminance(window.getComputedStyle(document.body).backgroundColor) ?? 1;
+}
 
 const searchablePages = [
   { title: "About TOP RACK", description: "Company overview, history and values.", href: "/about" },
+  { title: "Clients / Partners", description: "TOP RACK’s valued clients and strategic partners.", href: "/clients-partners" },
   { title: "Careers", description: "Learn about working with TOP RACK.", href: "/careers" },
   { title: "Contact", description: "Reach the TOP RACK team.", href: "/contact" },
   { title: "Training Portal", description: "Open the existing training portal.", href: "/portal/" },
@@ -25,11 +55,50 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [navTone, setNavTone] = useState<NavTone>("dark");
+  const headerRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const searchPanelRef = useRef<HTMLElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const syncState = () => {
+      const next = window.scrollY > 36;
+      setIsScrolled((current) => current === next ? current : next);
+
+      const header = headerRef.current;
+      if (!header) return;
+
+      const rect = header.getBoundingClientRect();
+      const sampleY = Math.max(1, Math.min(window.innerHeight - 1, rect.top + rect.height / 2));
+      const samples = [0.12, 0.5, 0.88].map((position) =>
+        document.elementsFromPoint(window.innerWidth * position, sampleY)
+          .find((sample) => !header.contains(sample)) ?? null,
+      );
+
+      const darkSurfaces = samples.filter((sample) => getSurfaceLuminance(sample) < 0.42).length;
+      const nextTone: NavTone = darkSurfaces >= 2 ? "dark" : "light";
+      setNavTone((current) => current === nextTone ? current : nextTone);
+    };
+
+    const scheduleSync = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(syncState);
+    };
+
+    syncState();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+    };
+  }, []);
 
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -80,7 +149,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="site-header" onMouseLeave={() => setOpenPanel(null)}>
+    <header ref={headerRef} data-nav-tone={navTone} className={`site-header${isScrolled ? " is-scrolled" : ""}`} onMouseLeave={() => setOpenPanel(null)}>
       <div className="site-header__inner page-gutter">
         <BrandLockup inverse />
 
@@ -103,6 +172,7 @@ export function SiteHeader() {
           >
             About <ChevronDown size={15} aria-hidden="true" />
           </button>
+          <Link href="/clients-partners">Clients / Partners</Link>
           <Link href="/careers">Careers</Link>
           <Link href="/portal/" className="nav-training">Training Portal</Link>
           <Link href="/contact" className="nav-contact">Contact</Link>
@@ -180,6 +250,7 @@ export function SiteHeader() {
               ))}
             </div>
             <Link className="mobile-menu__major" href="/about" onClick={closeNavigation}>About</Link>
+            <Link className="mobile-menu__major" href="/clients-partners" onClick={closeNavigation}>Clients / Partners</Link>
             <Link className="mobile-menu__major" href="/careers" onClick={closeNavigation}>Careers</Link>
             <Link className="mobile-menu__major" href="/portal/" onClick={closeNavigation}>Training Portal</Link>
             <Link className="mobile-menu__major" href="/contact" onClick={closeNavigation}>Contact</Link>

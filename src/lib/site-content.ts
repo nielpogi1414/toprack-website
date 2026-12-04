@@ -111,6 +111,66 @@ export const serviceGroups = [
   },
 ];
 
+export type OfficeLocation = {
+  name: string;
+  type: "Main office" | "Branch office" | "Satellite office";
+  address: string;
+};
+
+// Public office addresses from TOP RACK's published Contact Us page.
+export const officeLocations: OfficeLocation[] = [
+  {
+    name: "Quezon City",
+    type: "Main office",
+    address: "Unit 404, 4th Floor, Cinderella Building, 825 EDSA, Quezon City",
+  },
+  {
+    name: "Cebu",
+    type: "Branch office",
+    address: "Unit 8, Lumapas Townhouse, 636 L. Jayme Street, Maguikay, Mandaue City",
+  },
+  {
+    name: "Laguna",
+    type: "Satellite office",
+    address: "Block 28, Lot 12, Platinum Street, Calamba Park Place, Barangay Makiling, Calamba, Laguna",
+  },
+  {
+    name: "Tarlac",
+    type: "Satellite office",
+    address: "Block 18, Lot 32, Magiting Street, Fiesta Communities, Matatalaib, Tarlac",
+  },
+  {
+    name: "Annex · Quezon City",
+    type: "Satellite office",
+    address: "24 Real Estate Street, GSIS Village, Barangay Sangandaan, Project 8, Quezon City",
+  },
+  {
+    name: "Iloilo",
+    type: "Branch office",
+    address: "Unit 1, Building V, Jamerlan Apartment, Jereos Street, La Paz, Iloilo City",
+  },
+  {
+    name: "Bacolod",
+    type: "Satellite office",
+    address: "Dr. C3, Silos Apartment, corner San Juan–Rosario Street, Barangay 14, Bacolod City, Negros Occidental 6100",
+  },
+  {
+    name: "Cagayan de Oro",
+    type: "Branch office",
+    address: "Block 13, Lot 4, Phase 2, NHA Kauswagan, Cagayan de Oro City",
+  },
+  {
+    name: "Dipolog",
+    type: "Satellite office",
+    address: "Purok Bularan, Crossing Surf, Magsaysay Street, Miputak, Dipolog City",
+  },
+  {
+    name: "Davao",
+    type: "Branch office",
+    address: "234 Solar Street, GSIS Matina, Davao City",
+  },
+];
+
 export const services: Service[] = serviceGroups.flatMap((group) =>
   group.services.map((service) => ({ ...service })),
 );
@@ -120,20 +180,28 @@ export const promisePoints = [
     title: "Direction & consistency",
     description:
       "A clear merchandising direction helps teams follow product placement and visibility standards.",
+    image: "/images/legacy/promise-direction.webp",
+    imageAlt: "A supermarket aisle with organized product displays",
   },
   {
     title: "Reliability & timeliness",
     description:
       "The company describes on-time service and reporting as part of its commitment to clients.",
+    image: "/images/legacy/promise-reliability.webp",
+    imageAlt: "Colleagues placing their hands together in a team huddle",
   },
   {
     title: "Visibility",
     description:
       "Merchandising activity supports product presence and display visibility in selling areas.",
+    image: "/images/legacy/promise-visibility.webp",
+    imageAlt: "A store worker arranging products on a supermarket shelf",
   },
   {
     title: "Customer-focused service",
     description: "Service is framed around clients, trade channels and the customers they serve.",
+    image: "/images/legacy/promise-customer-service.webp",
+    imageAlt: "A store worker assisting a customer in a supermarket aisle",
   },
 ];
 

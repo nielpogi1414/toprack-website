@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanyGallery } from "@/components/company-gallery";
 import { promisePoints } from "@/lib/site-content";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function AboutPage() {
         <div><p className="eyebrow">Our history</p></div>
         <div className="about-story__body"><h2 id="history-title">A legacy shaped by the work.</h2><p>TOP RACK’s published company story traces its roots to a family legacy in merchandising and trade marketing, with a focus on below-the-line services tailored to client needs.</p><p>Today, the company describes its work as helping products stay visible, properly stocked and aligned with brand standards across modern and traditional trade channels.</p><Link className="text-link" href="/services">Explore the services</Link></div>
       </section>
+      <CompanyGallery />
       <section className="mission-section page-gutter" id="mission-vision" aria-labelledby="mission-title">
         <div className="mission-section__headline"><p className="eyebrow">What guides us</p><h2 id="mission-title">SMART by design.</h2><p>The company uses SMART to describe its approach: Strategic, Measurable, Adaptable, Reliable and Timely.</p></div>
         <div className="smart-letters" aria-label="Strategic, Measurable, Adaptable, Reliable and Timely">
